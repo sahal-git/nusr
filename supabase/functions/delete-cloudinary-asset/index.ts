@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 
 // Utility to create SHA-1 hash for signature
 async function sha1(str: string) {
@@ -10,7 +10,7 @@ async function sha1(str: string) {
         .join("");
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
     // CORS implementation
     if (req.method === 'OPTIONS') {
         return new Response('ok', {

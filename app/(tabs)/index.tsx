@@ -333,7 +333,7 @@ export default function HomeScreen() {
         <View style={styles.headerCenter}>
           <View style={styles.navLogoContainer}>
             <Image
-              source={require('@/assets/images/logo.png')}
+              source={require('@/assets/images/logo.jpg')}
               style={styles.navLogo}
             />
           </View>

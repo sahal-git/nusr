@@ -42,17 +42,42 @@ export default function CertificatesScreen() {
     const fetchRequests = async () => {
         try {
             setLoading(true);
-            const { data, error } = await supabase
+
+            // 1. Fetch pending requests
+            const { data: requestsData, error: requestsError } = await supabase
                 .from('certificate_requests')
-                .select(`
-          *,
-          residence:residences(name, house_no)
-        `)
+                .select('*')
                 .eq('status', 'pending')
                 .order('created_at', { ascending: false });
 
-            if (error) throw error;
-            setRequests(data || []);
+            if (requestsError) throw requestsError;
+
+            if (!requestsData || requestsData.length === 0) {
+                setRequests([]);
+                return;
+            }
+
+            // 2. Fetch related residences
+            const residenceIds = [...new Set(requestsData.map(r => r.residence_id))];
+            const { data: residencesData, error: residencesError } = await supabase
+                .from('residences')
+                .select('id, name, house_no')
+                .in('id', residenceIds);
+
+            if (residencesError) throw residencesError;
+
+            // 3. Merge data
+            const residencesMap = (residencesData || []).reduce((acc: any, r: any) => {
+                acc[r.id] = r;
+                return acc;
+            }, {});
+
+            const mergedData = requestsData.map(r => ({
+                ...r,
+                residence: residencesMap[r.residence_id]
+            }));
+
+            setRequests(mergedData);
         } catch (error) {
             console.error('Error fetching requests:', error);
             Alert.alert('Error', 'Failed to fetch certificate requests');

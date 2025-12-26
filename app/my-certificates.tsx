@@ -34,22 +34,22 @@ export default function MyCertificatesScreen() {
         if (!session?.user) return;
         try {
             setLoading(true);
-            // 1. Get Residence ID
-            const { data: memberData, error: memberError } = await supabase
-                .from('residence_members')
-                .select('residence_id')
+            // 1. Get Residence ID linked to this Account
+            const { data: residenceData, error: residenceError } = await supabase
+                .from('residences')
+                .select('id')
                 .eq('user_id', session.user.id)
                 .maybeSingle();
 
-            if (memberError) throw memberError;
+            if (residenceError) throw residenceError;
 
-            if (memberData) {
-                setResidenceId(memberData.residence_id);
+            if (residenceData) {
+                setResidenceId(residenceData.id);
                 // 2. Fetch Requests
                 const { data: requestData, error: requestError } = await supabase
                     .from('certificate_requests')
                     .select('*')
-                    .eq('residence_id', memberData.residence_id)
+                    .eq('residence_id', residenceData.id)
                     .order('created_at', { ascending: false });
 
                 if (requestError) throw requestError;
